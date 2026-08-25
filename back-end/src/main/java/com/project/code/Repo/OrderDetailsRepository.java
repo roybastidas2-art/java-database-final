@@ -1,7 +1,13 @@
 package com.project.code.Repo;
 
+import com.project.code.Model.Inventory;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Transactionl;
+import java.util.List;
 
-public interface OrderDetailsRepository {
+
+@Repository
+public interface OrderDetailsRepository extends JpaRepository<OrderDetails,Long>e {
 // 1. Add the repository interface:
 //    - Extend JpaRepository<OrderDetails, Long> to inherit basic CRUD functionality.
 //    - This allows the repository to perform operations like save, delete, update, and find without having to implement these methods manually.

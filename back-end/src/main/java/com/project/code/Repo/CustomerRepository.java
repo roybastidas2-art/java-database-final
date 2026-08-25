@@ -1,39 +1,28 @@
 package com.project.code.Repo;
 
+import com.project.code.Model.Customer;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+import java.util.Optional;
 
-public interface CustomerRepository {
-// 1. Add the repository interface:
-//    - Extend JpaRepository<Customer, Long> to inherit basic CRUD functionality.
-//    - This allows the repository to perform operations like save, delete, update, and find without having to implement these methods manually.
+@Repository
+public interface CustomerRepository extends JpaRepository<Customer, Long> {
 
-// Example: public interface CustomerRepository extends JpaRepository<Customer, Long> {}
+    // Buscar un cliente por su dirección de correo electrónico
+    Customer findByEmail(String email);
 
-// 2. Add custom query methods:
-//    - **findByEmail**:
-//      - This method will allow you to find a customer by their email address.
-//      - Return type: Customer
-//      - Parameter: String email
-      
-// Example: public Customer findByEmail(String email);
+    // Buscar un cliente por su ID
+    Customer findCustomerById(Long id);
 
-//    - **findById**:
-//      - This method will allow you to find a customer by their ID.
-//      - Return type: Customer
-//      - Parameter: Long id
-      
-// Example: public Customer findById(Long id);
+    // Buscar clientes por su nombre exacto
+    List<Customer> findByName(String name);
 
-// 3. Add any additional methods you may need for custom queries:
-//    - You can create other query methods as needed, like finding customers by name or phone number, etc.
+    // Buscar un cliente por su número de teléfono
+    Customer findByPhone(String phone);
 
-// Example: public List<Customer> findByName(String name);
-
-// 4. Add @Repository annotation:
-//    - Mark the interface with @Repository to indicate that it's a Spring Data JPA repository.
-//    - This annotation is optional if you extend JpaRepository, as Spring Data automatically registers the repository, but it's good practice to add it for clarity.
-
-
-    
+    // Buscar clientes cuyo nombre contenga una palabra clave (ignorando mayúsculas/minúsculas)
+    List<Customer> findByNameContainingIgnoreCase(String keyword);
 }
 
 
