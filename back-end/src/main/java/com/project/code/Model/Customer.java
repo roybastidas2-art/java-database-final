@@ -23,7 +23,7 @@ public class Customer {
     @NotNull(message="Telefono no puede estar vacío")
     private String phone;
 
-    @OneToMany(mappedBy="customer", fetch = FetchType.EAGER,cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy="OrderDetails", fetch = FetchType.EAGER,cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private List<OrderDetails>orders= new ArrayList<>();
 
