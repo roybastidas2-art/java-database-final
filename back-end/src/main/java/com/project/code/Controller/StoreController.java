@@ -1,35 +1,74 @@
 package com.project.code.Controller;
 
 
+import com.project.code.Model.Store;
+import com.project.code.Repo.StoreRepository;
+import com.project.code.Service.OrderService;
+import com.project.code.DTO.PlaceOrderRequestDTO;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
+
+// Configurar la Clase Controladora
+@RestController
+@RequestMapping("/store")
 public class StoreController {
-// 1. Set Up the Controller Class:
-//    - Annotate the class with `@RestController` to designate it as a REST controller for handling HTTP requests.
-//    - Map the class to the `/store` URL using `@RequestMapping("/store")`.
 
+    // --- Dependencias Autowire con acceso privado ---
+    @Autowired
+    private StoreRepository storeRepository;
 
- // 2. Autowired Dependencies:
-//    - Inject the following dependencies via `@Autowired`:
-//        - `StoreRepository` for managing store data.
-//        - `OrderService` for handling order-related functionality.
+    @Autowired
+    private OrderService orderService;
 
+    /**
+     * POST /store - Agrega una nueva tienda en el sistema.
+     */
+    @PostMapping
+    public Map<String, String> addStore(@RequestBody Store store) {
+        Map<String, String> response = new HashMap<>();
+        try {
+            // Guarda la tienda en la base de datos para generar su ID autoincremental
+            Store savedStore = storeRepository.save(store);
+            
+            // Clave de Retorno: Indica éxito e incluye el ID de la tienda
+            response.put("message", "La tienda fue creada con éxito. ID: " + savedStore.getId());
+        } catch (Exception e) {
+            response.put("message", "Error al intentar crear la tienda: " + e.getMessage());
+        }
+        return response;
+    }
 
- // 3. Define the `addStore` Method:
-//    - Annotate with `@PostMapping` to create an endpoint for adding a new store.
-//    - Accept `Store` object in the request body.
-//    - Return a success message in a `Map<String, String>` with the key `message` containing store creation confirmation.
+    /**
+     * GET /store/validate/{storeId} - Verifica si existe una tienda con el storeId dado.
+     */
+    @GetMapping("validate/{storeId}")
+    public boolean validateStore(@PathVariable("storeId") Long storeId) {
+        // Sugerencia: Usa findById(storeId) del StoreRepository
+        Store store = storeRepository.findById(storeId);
+        
+        // Devuelve un valor booleano: true si la tienda existe; de lo contrario, false
+        return store != null;
+    }
 
-
- // 4. Define the `validateStore` Method:
-//    - Annotate with `@GetMapping("validate/{storeId}")` to check if a store exists by its `storeId`.
-//    - Return a **boolean** indicating if the store exists.
-
-
- // 5. Define the `placeOrder` Method:
-//    - Annotate with `@PostMapping("/placeOrder")` to handle order placement.
-//    - Accept `PlaceOrderRequestDTO` in the request body.
-//    - Return a success message with key `message` if the order is successfully placed.
-//    - Return an error message with key `Error` if there is an issue processing the order.
-
-
-   
+    /**
+     * POST /store/placeOrder - Procesa la realización de un pedido.
+     */
+    @PostMapping("/placeOrder")
+    public Map<String, String> placeOrder(@RequestBody PlaceOrderRequestDTO placeOrderRequest) {
+        Map<String, String> response = new HashMap<>();
+        try {
+            // Llama a la lógica de negocio implementada en OrderService
+            orderService.saveOrder(placeOrderRequest);
+            
+            // Clave de Retorno en caso de éxito
+            response.put("message", "Pedido realizado con éxito");
+        } catch (Exception e) {
+            // Clave de Error: Si ocurre un fallo en el procesamiento del pedido
+            response.put("Error", e.getMessage());
+        }
+        return response;
+    }
 }
